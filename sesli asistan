@@ -1,0 +1,79 @@
+from playsound import playsound
+from gtts import gTTS
+import speech_recognition as sr
+import os
+import time
+
+
+
+r = sr.Recognizer()
+
+def record(ask = False):
+    with sr.Microphone() as source:
+        if ask:
+            print(ask)
+
+        audio = r.listen(source)
+        voice = ""
+        try:
+            voice = r.recognize_google(audio,language="tr")
+        except sr.UnknownValueError:
+            print("Asistan: anlayamadım efendim")
+        except sr.RequestError:
+            print("asistan: sistem çalışmıyor")
+        return voice
+
+
+def response(voice):
+     if "merhaba" in voice:
+         speak("merhabalar efendim size nasıl yardımcı olabilirim?")
+     if "selam" in voice:
+         speak("naber efendim nasıl gidiyor hayat?")
+     if "teşekkür ederim" in voice or "teşekkürler" in voice:
+         speak("rica ederim")
+     if "görüşürüz" in voice:
+         speak("görüşürüz kendinize dikkat edin efendim.")
+         exit
+     if "hangi gündeyiz" in voice:
+         today = time.strftime("%A")
+         today.capitalize()
+         if today == "monday":
+             today = "pazartesi"
+         elif today == "tuesday":
+             today = "salı"
+         elif today == "çarşamba":
+             today = "çarşamba"
+         elif today == "thursday":
+             today = "perşembe"
+         elif today =="friday":
+             today = "cuma"
+         elif today == "saturday":
+             today = "cumartesi"
+         elif today == "sunday":
+             today = "sunday"
+
+         speak(today)
+     
+     if today == "pazar":
+         print("pazar")
+ 
+    
+
+
+
+
+def speak(string):
+    tts = gTTS(text=string,lang="tr")
+    file = "answer.mp3"
+    tts.save(file)
+    playsound(file)
+    os.remove(file)
+
+speak("merhabalar")
+while True:
+    voice = record()
+    if voice != '':
+        voice = voice.lower()
+        print(voice)
+        response(voice)
+print(record)
